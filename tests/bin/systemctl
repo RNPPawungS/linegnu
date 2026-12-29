@@ -1,0 +1,8 @@
+#!/bin/sh
+echo "systemctl $*" >> "$FAKE/calls"
+unit="$XDG_CONFIG_HOME/systemd/user/linegnu.service"
+case "$*" in
+  "--user cat linegnu.service") [ -e "$unit" ] ;;
+  "--user start linegnu.service") touch "$FAKE/running" ;;
+  "--user stop linegnu.service" | "--user disable --now linegnu.service") rm -f "$FAKE/running" ;;
+esac

@@ -1,0 +1,8 @@
+#!/bin/sh
+echo "adb $*" >> "$FAKE/calls"
+case "$*" in
+  *install-multiple*)
+    if [ -e "$FAKE/unauthorized" ]; then echo "error: device unauthorized." >&2; exit 1; fi
+    touch "$FAKE/line" ;;
+esac
+exit 0

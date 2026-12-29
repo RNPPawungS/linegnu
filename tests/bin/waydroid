@@ -1,0 +1,29 @@
+#!/bin/sh
+# Stand-in for waydroid. State lives in $FAKE; output copies Waydroid 1.6.3.
+echo "waydroid $*" >> "$FAKE/calls"
+running() { [ -e "$FAKE/running" ]; }
+case "$1 $2" in
+  "--version ") echo 1.6.3 ;;
+  "status ")
+    if [ -e "$FAKE/uninitialized" ]; then
+      echo 'Waydroid is not initialized, run "waydroid init"'
+    elif running; then
+      printf 'Session:\tRUNNING\nContainer:\tRUNNING\nVendor type:\tMAINLINE\nIP address:\t192.168.240.112\n'
+    else
+      printf 'Session:\tSTOPPED\nVendor type:\tMAINLINE\n'
+    fi ;;
+  "session start") sleep 0.3; touch "$FAKE/running" ;;
+  "session stop") rm -f "$FAKE/running" ;;
+  "prop get")
+    running || { echo "WayDroid session is stopped" >&2; exit 0; }
+    case "$3" in
+      sys.boot_completed) echo 1 ;;
+      ro.product.cpu.abilist) echo x86_64,x86,arm64-v8a ;;
+      *) cat "$FAKE/prop.$3" 2>/dev/null ;;
+    esac ;;
+  "prop set") running && printf '%s\n' "$4" > "$FAKE/prop.$3" ;;
+  "app list")
+    [ -e "$FAKE/line" ] && printf 'Name: LINE\npackageName: jp.naver.line.android\ncategories:\n\tandroid.intent.category.LAUNCHER\n' ;;
+  "app install") [ -e "$FAKE/refuse" ] || touch "$FAKE/line" ;;
+esac
+exit 0
